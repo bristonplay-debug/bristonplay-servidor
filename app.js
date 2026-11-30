@@ -109,56 +109,174 @@
   function loadMe() { return api("me").then(function (m) { S.me = m; return m; }); }
 
   // ============================================================ estrutura
-  var ADMIN_NAV = [["inicio", "Início"], ["clientes", "Clientes"], ["revendedores", "Revendedores"], "Conteúdo",
-    ["canais", "Canais"], ["filmes", "Filmes"], ["series", "Séries"], ["categorias", "Categorias"], "Fornecedor",
-    ["fornecedor", "Listas do fornecedor"], "Sistema", ["ajustes", "Ajustes"]];
-  var RES_NAV = [["inicio", "Início"], ["clientes", "Clientes"], ["conta", "Minha conta"]];
+  var APP_URL = "https://bristonplay-debug.github.io/bristonplay-servidor/BristonPlay-1.1.3.apk";
+  var IC = {
+    dash: '<path d="M12 4a9 9 0 0 0-9 9c0 2.4.9 4.6 2.5 6.2h13A9 9 0 0 0 12 4zm1 10.7a1.7 1.7 0 1 1-2.2-1.6L14.5 7l-1.5 7.7z"/>',
+    info: '<path d="M4 5h16v14H4zM6 8v3h5V8zm7 0v1h5V8zm0 2v1h5v-1zm-7 3v1h12v-1zm0 2v1h12v-1z"/>',
+    bell: '<path d="M3 10v4h3l6 4V6L6 10zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>',
+    play: '<path d="M7 4v16l13-8z"/>',
+    test: '<path d="M10 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c1.2 0 2.3.1 3.3.4A6 6 0 0 0 13 20H2v-2c0-2.7 5.3-4 8-4zm7 0a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-.6 1.5V18.5l2.4 1.4.6-1-1.8-1.1v-2.3z"/>',
+    user: '<path d="M10 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c2.7 0 8 1.3 8 4v2H2v-2c0-2.7 5.3-4 8-4zm6.3-5.8 1.4 1.4 3.9-3.9 1 1-4.9 4.9-2.4-2.4z"/>',
+    users: '<path d="M9 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm7.5 1a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM9 13.5c2.7 0 7 1.3 7 3.8V20H2v-2.7c0-2.5 4.3-3.8 7-3.8zm7.6.1c2.4.3 5.4 1.4 5.4 3.7V20h-4.5v-2.7c0-1.5-.3-2.7-.9-3.7z"/>',
+    add: '<path d="M10 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c2.7 0 8 1.3 8 4v2H2v-2c0-2.7 5.3-4 8-4zm8-6h2v2.5h2.5v2H20V15h-2v-2.5h-2.5v-2H18z"/>',
+    tv: '<path d="M3 5h18v12H3zm5 14h8v1.5H8z"/>',
+    film: '<path d="M4 4h16v16H4zm2 2v2h2V6zm10 0v2h2V6zM6 10v4h12v-4zm0 6v2h2v-2zm10 0v2h2v-2z"/>',
+    tag: '<path d="M3 3h8l10 10-8 8L3 11zm4 2.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>',
+    link: '<path d="M10.6 13.4a1 1 0 0 0 1.4 1.4l4.9-4.9a3.5 3.5 0 0 0-5-5L9.5 7.3l1.4 1.4 2.4-2.4a1.5 1.5 0 0 1 2.2 2.2zm2.8-2.8a1 1 0 0 0-1.4-1.4l-4.9 4.9a3.5 3.5 0 0 0 5 5l2.4-2.4-1.4-1.4-2.4 2.4a1.5 1.5 0 0 1-2.2-2.2z"/>',
+    gear: '<path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.5 3.5-.1-1.2 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15.6 3h-4l-.4 2.5a8 8 0 0 0-2 1.2L6.8 5.8l-2 3.4 2 1.6a8 8 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2 1.2l.4 2.5h4l.4-2.5a8 8 0 0 0 2-1.2l2.4.9 2-3.4-2-1.6z"/>',
+    key: '<path d="M7 9a5 5 0 1 1 4.6 7H11l-1.5 1.5H8V19H6.5v1.5H3v-3.4l4.4-4.4A5 5 0 0 1 7 9zm5-1.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>',
+  };
+  function ico(n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (IC[n] || "") + "</svg>"; }
+  // [rota, nome, ícone] · "Título de seção" · {g: grupo, kids: [[rota, nome]]}
+  function navItems(admin) {
+    var n = ["Informações", ["inicio", "Dashboard", "dash"], ["info", "Informações", "info"], ["avisos", "Notificações", "bell"], ["novos", "Conteúdo Novo", "play"],
+      "Clientes IPTV",
+      { g: "Criar Teste", i: "test", kids: [["teste-rapido", "Teste rápido"], ["teste-novo", "Novo teste"], ["testes", "Listar testes"]] },
+      { g: "Cliente IPTV", i: "user", kids: [["cliente-novo", "Novo cliente"], ["clientes", "Listar clientes"], ["vencidos", "Vencidos"]] }];
+    if (admin) n = n.concat([["revendedores", "Revendedores", "users"], "Conteúdo", ["canais", "Canais", "tv"], ["filmes", "Filmes", "film"], ["series", "Séries", "film"], ["categorias", "Categorias", "tag"],
+      "Fornecedor", ["fornecedor", "Listas do fornecedor", "link"], "Sistema", ["ajustes", "Ajustes", "gear"]]);
+    else n = n.concat(["Conta", ["conta", "Minha conta", "key"]]);
+    return n;
+  }
 
   function renderShell() {
     var admin = S.me.role === "admin";
-    var nav = (admin ? ADMIN_NAV : RES_NAV).map(function (n) {
-      return typeof n === "string" ? '<div class="sep">' + esc(n) + "</div>" : '<a href="#' + n[0] + '" data-r="' + n[0] + '">' + esc(n[1]) + "</a>";
+    var nav = navItems(admin).map(function (n) {
+      if (typeof n === "string") return '<div class="sep">' + esc(n) + "</div>";
+      if (n.g) return '<div class="grp"><a href="#" class="gh">' + ico(n.i) + "<span>" + esc(n.g) + '</span><i class="chev">‹</i></a><div class="kids">' +
+        n.kids.map(function (k) { return '<a href="#' + k[0] + '" data-r="' + k[0] + '"><span class="dot"></span>' + esc(k[1]) + "</a>"; }).join("") + "</div></div>";
+      return '<a href="#' + n[0] + '" data-r="' + n[0] + '">' + ico(n[2]) + "<span>" + esc(n[1]) + "</span>" + (n[0] === "avisos" ? '<b class="nb" hidden></b>' : "") + "</a>";
     }).join("");
     $("#app").innerHTML =
-      '<div class="shell"><aside class="side"><div class="brand"><img src="logo.png" alt=""><div><b>' + esc((S.me.settings && S.me.settings.server_name) || C.brand) +
-      '</b><small>' + (admin ? "Administrador" : "Revendedor") + '</small></div></div><nav class="nav">' + nav + '</nav>' +
-      '<div class="who">' + esc(S.me.name || S.me.email) + (admin ? "" : '<br>Créditos: <b class="cr">' + (S.me.credits || 0) + "</b>") +
-      '<br><a href="#" class="out">Sair</a></div></aside><main class="main"></main></div>';
+      '<div class="shell"><div class="veil"></div><aside class="side"><div class="brand"><img src="logo.png" alt=""><div><b>' + esc((S.me.settings && S.me.settings.server_name) || C.brand) +
+      '</b><small>' + (admin ? "Administrador" : "Revendedor") + '</small></div></div><div class="hello">Bem-vindo, <b>' + esc(S.me.name || S.me.email) + '</b></div><nav class="nav">' + nav + '</nav>' +
+      '<div class="who"><a href="#" class="out">Sair</a></div></aside>' +
+      '<div class="col"><header class="topbar"><button class="tb-btn tg" aria-label="Menu">☰</button><button class="btn p tq">Teste Rápido</button><span class="sp"></span>' +
+      (admin ? '<span class="pill">Administrador</span>' : '<span class="pill">Créditos: <b class="cr">' + (S.me.credits || 0) + "</b></span>") +
+      '</header><main class="main"></main></div></div>';
     $(".out").addEventListener("click", function (e) { e.preventDefault(); logout(); });
+    $(".tg").addEventListener("click", function () {
+      if (window.innerWidth <= 820) $(".shell").classList.toggle("open"); else $(".shell").classList.toggle("mini");
+    });
+    $(".veil").addEventListener("click", function () { $(".shell").classList.remove("open"); });
+    $(".tq").addEventListener("click", quickTest);
+    $$(".gh").forEach(function (g) { g.addEventListener("click", function (e) { e.preventDefault(); g.parentNode.classList.toggle("on"); }); });
+    loadStats().catch(function () { /* */ });
   }
   function page(title, actionsHtml) {
     var m = $(".main");
-    m.innerHTML = '<div class="top"><button class="btn menu-btn">☰</button><h2>' + esc(title) + "</h2>" + (actionsHtml || "") + '</div><div class="pg"></div>';
-    $(".menu-btn", m).addEventListener("click", function () { $(".side").classList.toggle("open"); });
+    m.innerHTML = '<div class="top"><div class="ttl"><h2>' + esc(title) + '</h2><div class="crumb"><a href="#inicio">Início</a> / ' + esc(title) + "</div></div>" + (actionsHtml || "") + '</div><div class="pg"></div>';
     return $(".pg", m);
   }
   function refreshCredits() {
+    loadStats().catch(function () { /* */ });
     if (S.me.role === "admin") return Promise.resolve();
     return api("me").then(function (m) { S.me = m; var c = $(".cr"); if (c) c.textContent = m.credits; });
   }
+  /** números do painel (guardados para o dashboard e o contador de notificações) */
+  function loadStats() {
+    return api("stats").then(function (s) { S.stats = s; var b = $(".nb"); if (b) { var n = avisos(s).filter(function (a) { return a.t !== "ok"; }).length; b.textContent = n; b.hidden = !n; } return s; });
+  }
+  function avisos(s) {
+    var out = [], admin = S.me.role === "admin";
+    if (admin) {
+      var free = s.accounts_total - s.accounts_used;
+      if (!s.accounts_total) out.push({ t: "bad", h: "Nenhum acesso do fornecedor", p: 'Cadastre uma lista em <a href="#fornecedor">Listas do fornecedor</a> para poder criar clientes e testes.' });
+      else if (free <= 0) out.push({ t: "bad", h: "Acessos do fornecedor esgotados", p: "Todos os " + s.accounts_total + " acessos estão em uso. Novos clientes e testes vão falhar até você cadastrar mais." });
+      else if (free <= Math.max(2, s.accounts_total * 0.1)) out.push({ t: "warn", h: "Poucos acessos livres", p: "Restam só " + free + " de " + s.accounts_total + " acessos livres do fornecedor." });
+    } else if ((S.me.credits || 0) < 3) out.push({ t: "warn", h: "Poucos créditos", p: "Você tem " + (S.me.credits || 0) + " crédito(s). Fale com o administrador para recarregar." });
+    var ex = s.expiring || [];
+    if (ex.length) out.push({ t: "warn", h: ex.length + " cliente(s) vencendo em até 7 dias", p: 'Renove antes de vencer para o cliente não ficar sem sinal. <a href="#inicio">Ver lista</a>' });
+    if (s.expired) out.push({ t: "info", h: s.expired + " cliente(s) vencido(s)", p: 'Ofereça a renovação. <a href="#vencidos">Ver vencidos</a>' });
+    var nv = s.novos || {}, nn = (nv.movies || []).filter(rec).length + (nv.series || []).filter(rec).length;
+    if (nn) out.push({ t: "info", h: nn + " título(s) novo(s) nos últimos 7 dias", p: 'Avise seus clientes. <a href="#novos">Ver conteúdo novo</a>' });
+    if (!out.length) out.push({ t: "ok", h: "Tudo certo por aqui", p: "Nenhum aviso no momento." });
+    return out;
+  }
+  function rec(x) { return x.created_at && Date.now() - new Date(x.created_at).getTime() < 7 * 86400000; }
+  /** cria um teste com as opções padrão em um clique */
+  function quickTest() {
+    var defH = Math.min(4, Math.max(1, +S.me.settings.trial_hours || 4));
+    confirmBox("Teste rápido", "Criar um teste grátis de <b>" + defH + (defH === 1 ? " hora" : " horas") + "</b>, 1 tela, com usuário e senha automáticos?", "Criar teste", function () {
+      return api("lines.create", { trial: true, trial_hours: defH, max_connections: 1, allow_adult: true, notes: "" }).then(function (r) {
+        refreshCredits(); showAccess(r.line, "Teste criado");
+        if (S.route === "testes" || S.route === "clientes") ROUTES[S.route]();
+      });
+    });
+  }
 
-  // ============================================================ início
+  // ============================================================ dashboard
   function viewInicio() {
     var admin = S.me.role === "admin";
-    var pg = page("Início");
+    var pg = page("Dashboard", '<a class="btn" href="#clientes">Meus clientes</a>');
     pg.innerHTML = '<div class="empty">Carregando…</div>';
-    api("stats").then(function (s) {
-      var cards = [["active", "Clientes ativos"], ["trials", "Testes ativos"], ["expired", "Vencidos"], ["total", "Total de clientes"]];
+    loadStats().then(function (s) {
       var html = "";
-      if (admin) {
-        var free = s.accounts_total - s.accounts_used;
-        if (!s.accounts_total) html += '<div class="alert bad">Nenhum acesso do fornecedor cadastrado. Cadastre em <a href="#fornecedor">Listas do fornecedor</a> para poder criar clientes.</div>';
-        else if (free <= 0) html += '<div class="alert bad">Todos os acessos do fornecedor estão em uso. Novos clientes e testes vão falhar até você cadastrar mais acessos.</div>';
-        else if (free <= Math.max(2, s.accounts_total * 0.1)) html += '<div class="alert">Restam só ' + free + ' acessos livres do fornecedor. Compre mais em breve.</div>';
-        cards.push(["accfree", "Acessos livres do fornecedor"], ["resellers", "Revendedores"], ["live", "Canais"], ["movies", "Filmes"], ["series", "Séries"]);
-        s.accfree = (s.accounts_total - s.accounts_used) + " / " + s.accounts_total;
-      } else {
-        cards.unshift(["credits", "Seus créditos"]); s.credits = S.me.credits;
-      }
-      html += '<div class="cards">' + cards.map(function (c) { return '<div class="card"><div class="n">' + esc(s[c[0]]) + '</div><div class="l">' + c[1] + "</div></div>"; }).join("") + "</div>";
-      html += '<div class="box"><b>Como o cliente usa</b><p class="muted small" style="margin:6px 0 0">No <b>BristonPlay</b>: cole o <b>link M3U</b> do cliente no painel do app. Em apps como <b>IPTV Smarters</b> ou <b>XCIPTV</b>: use a opção "Xtream Codes" com o <b>servidor</b>, <b>usuário</b> e <b>senha</b> que aparecem em "Dados" de cada cliente.</p></div>';
+      avisos(s).filter(function (a) { return a.t === "bad"; }).forEach(function (a) { html += '<div class="alert bad"><b>' + a.h + "</b> — " + a.p + "</div>"; });
+      var big = [["total", "Total de clientes", "users", "c1", "clientes"], ["active", "Clientes ativos", "user", "c2", "clientes"],
+        ["trials", "Testes ativos", "test", "c3", "testes"], ["new30", "Novos clientes (30 dias)", "add", "c4", "clientes"]];
+      html += '<div class="stats">' + big.map(function (c) {
+        return '<a class="stat" href="#' + c[4] + '"><span class="si ' + c[3] + '">' + ico(c[2]) + '</span><span><span class="sl">' + c[1] + '</span><b class="sn">' + esc(s[c[0]] == null ? 0 : s[c[0]]) + "</b></span></a>";
+      }).join("") + "</div>";
+      var small = [["expired", "Vencidos"]];
+      if (admin) { s.accfree = (s.accounts_total - s.accounts_used) + " / " + s.accounts_total; small.push(["accfree", "Acessos livres"], ["resellers", "Revendedores"], ["live", "Canais"], ["movies", "Filmes"], ["series", "Séries"]); }
+      else { s.credits = S.me.credits; small.unshift(["credits", "Seus créditos"]); }
+      html += '<div class="cards">' + small.map(function (c) { return '<div class="card"><div class="n">' + esc(s[c[0]]) + '</div><div class="l">' + c[1] + "</div></div>"; }).join("") + "</div>";
+      var ex = s.expiring || [];
+      html += '<div class="box pad0"><div class="bh">Clientes com vencimento próximo <span class="muted small">(7 dias)</span></div><div class="tw flat"><table><thead><tr><th>Usuário</th><th>Vencimento</th>' + (admin ? "<th>Revendedor</th>" : "") + "<th>Ações</th></tr></thead><tbody>" +
+        (ex.length ? ex.map(function (l) {
+          var d = daysLeft(l.expires_at);
+          return '<tr><td class="mono">' + esc(l.username) + "</td><td>" + fmtDate(l.expires_at, true) + ' <span class="tag ' + (d <= 2 ? "bad" : "warn") + '">' + (d <= 1 ? "amanhã" : d + " dias") + "</span></td>" + (admin ? "<td>" + esc(l.reseller_name) + "</td>" : "") +
+            '<td><a class="btn s" href="#clientes" data-q="' + esc(l.username) + '">Renovar</a></td></tr>';
+        }).join("") : '<tr><td colspan="4" class="empty">Nenhum cliente próximo do vencimento</td></tr>') + "</tbody></table></div></div>";
+      html += novosHtml(s.novos, 6);
       pg.innerHTML = html;
+      $$("[data-q]", pg).forEach(function (a) { a.addEventListener("click", function () { S.prefQ = a.getAttribute("data-q"); }); });
     }).catch(function (e) { pg.innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; });
+  }
+  function novosHtml(nv, max) {
+    nv = nv || {};
+    var sec = function (title, rows, img, vert) {
+      if (!rows || !rows.length) return "";
+      return '<div class="box"><div class="bh">' + title + (max ? ' <a class="small" href="#novos">ver tudo</a>' : "") + '</div><div class="posters' + (vert ? "" : " h") + '">' + rows.slice(0, max || 99).map(function (x) {
+        var im = x[img] ? '<img loading="lazy" src="' + esc(x[img]) + '" alt="" onerror="this.remove()">' : "";
+        return '<div class="pst"><div class="pi">' + im + "</div><b>" + esc(x.name) + "</b>" + '<small class="muted">' + (x.year ? esc(x.year) + " · " : "") + (rec(x) ? '<span class="new">NOVO</span>' : fmtDate(x.created_at)) + "</small></div>";
+      }).join("") + "</div></div>";
+    };
+    var h = sec("Filmes adicionados", nv.movies, "logo", true) + sec("Séries adicionadas", nv.series, "cover", true) + (max ? "" : sec("Canais adicionados", nv.live, "logo", false));
+    return h || (max ? "" : '<div class="empty">Nenhum conteúdo cadastrado ainda.</div>');
+  }
+  function viewNovos() {
+    var pg = page("Conteúdo Novo");
+    pg.innerHTML = '<div class="empty">Carregando…</div>';
+    loadStats().then(function (s) { pg.innerHTML = '<p class="muted small" style="margin-top:0">Os últimos títulos que entraram no servidor. Use para avisar seus clientes das novidades.</p>' + novosHtml(s.novos, 0); })
+      .catch(function (e) { pg.innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; });
+  }
+  function viewAvisos() {
+    var pg = page("Notificações");
+    pg.innerHTML = '<div class="empty">Carregando…</div>';
+    loadStats().then(function (s) {
+      pg.innerHTML = avisos(s).map(function (a) { return '<div class="note ' + a.t + '">' + ico(a.t === "ok" ? "user" : "bell") + "<div><b>" + a.h + "</b><p>" + a.p + "</p></div></div>"; }).join("");
+    }).catch(function (e) { pg.innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; });
+  }
+  function viewInfo() {
+    var pg = page("Informações");
+    var srv = (S.me.server || "").replace(/\/+$/, ""), name = (S.me.settings && S.me.settings.server_name) || C.brand;
+    var plans = (S.me.settings.credit_plans || []);
+    pg.innerHTML =
+      '<div class="box"><div class="bh">Dados do servidor</div><label>Nome</label><div class="copy"><input readonly value="' + esc(name) + '"></div>' +
+      (srv ? '<label>Servidor (Xtream Codes)</label><div class="copy"><input readonly value="' + esc(srv) + '"><button class="btn s" data-copy="' + esc(srv) + '">Copiar</button></div>' +
+        '<label>Formato do link M3U</label><div class="copy"><input readonly value="' + esc(srv + "/get.php?username=USUARIO&password=SENHA&type=m3u_plus&output=ts") + '"></div>' : "") +
+      '<p class="muted small">Os dados certos de cada cliente aparecem no botão <b>Dados</b> da lista de clientes.</p></div>' +
+      '<div class="box"><div class="bh">Como o cliente usa</div><ol class="steps">' +
+      '<li><b>App BristonPlay</b> (TV Box, celular, Fire Stick, TV Android): instale o app, anote o <b>MAC</b> e a <b>chave</b> que aparecem na tela e envie para ativar.</li>' +
+      '<li><b>IPTV Smarters, XCIPTV e parecidos</b>: escolha "Xtream Codes" e use o <b>servidor</b>, <b>usuário</b> e <b>senha</b> do cliente.</li>' +
+      '<li><b>Apps que aceitam lista</b>: cole o <b>link M3U</b> do cliente.</li></ol>' +
+      '<label>Download do app BristonPlay (Android)</label><div class="copy"><input readonly value="' + APP_URL + '"><button class="btn s" data-copy="' + APP_URL + '">Copiar</button></div></div>' +
+      (plans.length ? '<div class="box"><div class="bh">Planos</div><div class="tw flat"><table><thead><tr><th>Plano</th>' + (S.me.role === "admin" ? "" : "<th>Créditos por tela</th>") + "</tr></thead><tbody>" +
+        plans.map(function (p) { return "<tr><td>" + p.months + (p.months == 1 ? " mês" : " meses") + "</td>" + (S.me.role === "admin" ? "" : "<td>" + p.credits + "</td>") + "</tr>"; }).join("") +
+        '</tbody></table></div><p class="muted small">Testes grátis: até ' + (S.me.settings.trial_hours || 4) + " horas, 1 tela.</p></div>" : "");
+    $$("[data-copy]", pg).forEach(function (b) { b.addEventListener("click", function () { copy(b.getAttribute("data-copy")); }); });
   }
 
   // ============================================================ clientes
@@ -208,10 +326,11 @@
     var o = ""; for (var i = 1; i <= max; i++) o += '<option value="' + i + '"' + (i === (cur || 1) ? " selected" : "") + ">" + i + (i === 1 ? " tela" : " telas") + "</option>";
     return '<label>Conexões (telas ao mesmo tempo)</label><select name="max_connections">' + o + "</select>";
   }
-  function viewClientes() {
+  function viewClientes(o) {
+    o = o || {};
     var admin = S.me.role === "admin";
-    var pg = page("Clientes", '<button class="btn" data-a="trial">+ Teste grátis</button><button class="btn p" data-a="new">+ Novo cliente</button>');
-    var st = { page: 0, per: 50, q: "", filter: "", reseller_id: "" };
+    var pg = page(o.title || "Clientes", '<button class="btn" data-a="trial">+ Teste grátis</button><button class="btn p" data-a="new">+ Novo cliente</button>');
+    var st = { page: 0, per: 50, q: S.prefQ || "", filter: o.filter || "", reseller_id: "" }; S.prefQ = "";
     pg.innerHTML = '<div class="bar"><input placeholder="Buscar usuário ou observação" class="q"><select class="f"><option value="">Todos</option><option value="active">Ativos</option><option value="trial">Testes</option><option value="expired">Vencidos</option><option value="disabled">Bloqueados</option></select>' +
       (admin ? '<select class="r"><option value="">Todos os donos</option><option value="admin">Administrador</option></select>' : "") +
       '</div><div class="tw"></div><div class="pager"></div>';
@@ -282,7 +401,9 @@
     $(".q", pg).addEventListener("input", debounce(function (e) { st.q = e.target.value; st.page = 0; load(); }, 350));
     $(".f", pg).addEventListener("change", function (e) { st.filter = e.target.value; st.page = 0; load(); });
     if (admin) $(".r", pg).addEventListener("change", function (e) { st.reseller_id = e.target.value; st.page = 0; load(); });
+    $(".q", pg).value = st.q; $(".f", pg).value = st.filter;
     load();
+    if (o.create) create(o.create === "trial");
   }
   function toLocalInput(iso) {
     var d = new Date(iso), p = function (n) { return (n < 10 ? "0" : "") + n; };
@@ -952,7 +1073,10 @@
 
   // ============================================================ rotas
   var ROUTES = {
-    inicio: viewInicio, clientes: viewClientes, revendedores: viewRevendedores, conta: viewConta, fornecedor: viewImportar, acessos: viewImportar, importar: viewImportar,
+    inicio: viewInicio, info: viewInfo, avisos: viewAvisos, novos: viewNovos,
+    clientes: function () { viewClientes(); }, testes: function () { viewClientes({ filter: "trial", title: "Testes" }); }, vencidos: function () { viewClientes({ filter: "expired", title: "Clientes vencidos" }); },
+    "cliente-novo": function () { viewClientes({ create: "new" }); }, "teste-novo": function () { viewClientes({ filter: "trial", title: "Testes", create: "trial" }); },
+    "teste-rapido": function () { viewClientes({ filter: "trial", title: "Testes" }); quickTest(); }, revendedores: viewRevendedores, conta: viewConta, fornecedor: viewImportar, acessos: viewImportar, importar: viewImportar,
     canais: function () { viewStreams("live"); }, filmes: function () { viewStreams("movie"); }, series: viewSeries, categorias: viewCategorias, ajustes: viewAjustes,
   };
   var ADMIN_ONLY = { revendedores: 1, fornecedor: 1, acessos: 1, importar: 1, canais: 1, filmes: 1, series: 1, categorias: 1, ajustes: 1 };
@@ -966,8 +1090,8 @@
     var r = (location.hash || "#inicio").slice(1);
     if (!ROUTES[r] || (ADMIN_ONLY[r] && S.me.role !== "admin")) r = "inicio";
     if (!$(".shell")) renderShell();
-    $$(".nav a").forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-r") === r); });
-    $(".side").classList.remove("open");
+    $$(".nav a[data-r]").forEach(function (a) { var on = a.getAttribute("data-r") === r; a.classList.toggle("on", on); if (on && a.closest(".grp")) a.closest(".grp").classList.add("on"); });
+    $(".shell").classList.remove("open");
     S.route = r;
     ROUTES[r]();
   }
