@@ -602,6 +602,8 @@
       '<input class="url" placeholder="Cole aqui o link da lista do fornecedor" style="width:100%;box-sizing:border-box">' +
       '<div class="bar" style="margin-top:10px"><label class="small muted" style="display:flex;align-items:center;gap:6px">Telas (conexões) deste acesso <input class="conns" type="number" min="1" value="1" style="width:70px"></label>' +
       '<button class="btn p gourl">Ler lista</button></div>' +
+      '<p class="muted small">Se o fornecedor bloquear a leitura pelo servidor, baixe o arquivo M3U no seu aparelho e envie aqui:</p>' +
+      '<input type="file" class="m3ufile" accept=".m3u,.m3u8,.txt" style="width:100%;box-sizing:border-box">' +
       '<div class="st muted small"></div></div>' +
       '<div class="res"></div>' +
       '<div class="box"><b>Listas cadastradas</b><p class="muted small" style="margin:4px 0 8px">Cada cliente ativo (ou teste) ocupa uma tela de uma destas listas.</p><div class="saved"><div class="empty">Carregando…</div></div>' +
@@ -660,6 +662,15 @@
         if (info && info.via === "api") toast("A lista veio pela API do fornecedor: canais e filmes (séries não vêm por este caminho).");
         gotList(text);
       }).catch(function (e) { btn.disabled = false; $(".st", pg).textContent = ""; toast(e.message, true); });
+    });
+    $(".m3ufile", pg).addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      $(".st", pg).textContent = "Lendo o arquivo " + f.name + "…"; $(".res", pg).innerHTML = "";
+      f.text().then(function (text) {
+        var m = text.match(/https?:\/\/[^\/\s]+/);
+        curSrc = { account_id: null, source: m ? m[0] : "" };
+        gotList(text);
+      }).catch(function (err) { toast(err.message, true); });
     });
     $(".clear", pg).addEventListener("click", function () {
       confirmBox("Apagar todo o conteúdo", "Apaga todos os canais, filmes, séries e categorias salvos. Clientes, revendedores e listas cadastradas continuam. Depois salve o conteúdo da lista nova.", "Apagar tudo", function () {
