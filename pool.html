@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BristonPlay — Pool de listas</title>
+<style>
+body{font-family:system-ui,Arial,sans-serif;background:#0b0b10;color:#eee;margin:0;padding:20px}
+h1{font-size:22px} h2{font-size:17px;margin-top:28px}
+.card{background:#17171f;border:1px solid #2a2a35;border-radius:12px;padding:16px;margin:12px 0}
+input,textarea,select{background:#0f0f16;color:#eee;border:1px solid #333;border-radius:8px;padding:9px;margin:4px 4px 4px 0}
+button{background:#e50914;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;margin:4px 4px 4px 0}
+button.sec{background:#2a2a35} table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px;border-bottom:1px solid #26262f;text-align:left}
+.ok{color:#4ade80}.bad{color:#f87171}.muted{color:#999}.big{font-size:26px;font-weight:700}
+</style></head><body>
+<h1>Pool de listas</h1>
+<p class="muted">Listas do fornecedor guardadas no servidor. Cada cliente que entra pega uma lista livre; ao sair (ou sumir por 3 min), a lista volta para o pool.</p>
+<div id="login" class="card" hidden>
+  <b>Entrar</b><br>
+  <input id="email" type="email" placeholder="E-mail do painel">
+  <input id="senha" type="password" placeholder="Senha">
+  <button onclick="login()">Entrar</button>
+</div>
+<div id="app" hidden>
+  <div class="card"><span class="big ok" id="livres">–</span> vagas livres ·
+    <span class="big" id="ocupadas">–</span> ocupadas
+    <button class="sec" onclick="carregar()">Atualizar</button></div>
+
+  <h2>Cadastrar listas do fornecedor</h2>
+  <div class="card">
+    <p class="muted">Cole uma URL M3U por linha (pode colar 100 de uma vez) ou preencha DNS + usuário + senha.</p>
+    <textarea id="urls" rows="5" style="width:98%" placeholder="http://servidor:80/get.php?username=XXX&password=YYY&type=m3u_plus&output=ts"></textarea><br>
+    Telas por lista: <input id="telas" type="number" value="1" min="1" max="20" style="width:70px">
+    <button onclick="importar()">Cadastrar listas</button>
+    <div id="imp"></div>
+  </div>
+
+  <h2>Listas</h2>
+  <div class="card"><table><thead><tr><th>Nome</th><th>DNS</th><th>Usuário</th><th>Telas</th><th>Ocupadas</th><th>Livres</th><th>Ativa</th><th></th></tr></thead>
+  <tbody id="listas"></tbody></table></div>
+
+  <h2>Clientes do BristonPlay (usuário e senha para mandar)</h2>
+  <div class="card">
+    <input id="c-nome" placeholder="Nome do cliente">
+    <input id="c-usuario" placeholder="Usuário (ex.: joao123)">
+    <input id="c-tel" placeholder="WhatsApp">
+    Telas: <input id="c-telas" type="number" value="1" min="1" max="10" style="width:60px">
+    Vence em: <input id="c-exp" type="date">
+    <button onclick="criarCliente()">Gerar usuário e senha</button>
+    <div id="novo"></div>
+  </div>
+  <div class="card"><table><thead><tr><th>Usuário</th><th>Nome</th><th>Telas</th><th>Vence</th><th>Ativo</th><th></th></tr></thead>
+  <tbody id="clientes"></tbody></table></div>
+
+  <h2>Quem está usando agora</h2>
+  <div class="card"><table><thead><tr><th>Cliente</th><th>MAC</th><th>Desde</th><th>Último sinal</th><th></th></tr></thead>
+  <tbody id="sessoes"></tbody></table></div>
+</div>
+<script src="config.js"></script>
+<script>
+var C = window.SRV_CONFIG;
+function sessao(){ try{return JSON.parse(localStorage.getItem("srv.session")||"null")}catch(e){return null} }
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function api(body){
+  var s=sessao(); if(!s) return Promise.reject(new Error("login"));
+  return fetch(C.supabaseUrl+"/functions/v1/pool/admin",{method:"POST",
+    headers:{apikey:C.anonKey,Authorization:"Bearer "+s.access,"Content-Type":"application/json"},
+    body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){
+      if(!r.ok||j.error) throw new Error(j.error||("Erro "+r.status)); return j;})});
+}
+function login(){
+  fetch(C.supabaseUrl+"/auth/v1/token?grant_type=password",{method:"POST",
+    headers:{apikey:C.anonKey,"Content-Type":"application/json"},
+    body:JSON.stringify({email:document.getElementById("email").value,
+      password:document.getElementById("senha").value})})
+  .then(function(r){return r.json()}).then(function(j){
+    if(!j.access_token) throw new Error("E-mail ou senha incorretos");
+    localStorage.setItem("srv.session",JSON.stringify({access:j.access_token,refresh:j.refresh_token,
+      exp:Date.now()+(j.expires_in-60)*1000}));
+    mostrar();
+  }).catch(function(e){alert(e.message)});
+}
+function mostrar(){
+  document.getElementById("login").hidden = !!sessao();
+  document.getElementById("app").hidden = !sessao();
+  if(sessao()) carregar();
+}
+function carregar(){
+  api({acao:"resumo"}).then(function(d){
+    document.getElementById("livres").textContent=d.livres;
+    document.getElementById("ocupadas").textContent=d.ocupadas;
+    document.getElementById("listas").innerHTML=d.listas.map(function(l){
+      return "<tr><td>"+esc(l.nome||"—")+"</td><td>"+esc(l.dns)+"</td><td>"+esc(l.usuario)+"</td><td>"+l.telas+
+      "</td><td>"+l.ocupadas+"</td><td class='"+(l.livres>0?"ok":"bad")+"'>"+l.livres+"</td><td>"+(l.ativa?"Sim":"Não")+
+      "</td><td><button class='sec' onclick=\"alternar('"+l.id+"',"+(!l.ativa)+")\">"+(l.ativa?"Pausar":"Ativar")+
+      "</button><button class='sec' onclick=\"excluirLista('"+l.id+"')\">Excluir</button></td></tr>"}).join("")||"<tr><td colspan=8>Nenhuma lista cadastrada</td></tr>";
+    document.getElementById("clientes").innerHTML=d.clientes.map(function(c){
+      return "<tr><td><b>"+esc(c.usuario)+"</b></td><td>"+esc(c.nome)+"</td><td>"+c.telas_permitidas+"</td><td>"+
+      (c.expira_em?new Date(c.expira_em).toLocaleDateString("pt-BR"):"—")+"</td><td>"+(c.ativo?"Sim":"Não")+
+      "</td><td><button class='sec' onclick=\"novaSenha('"+c.id+"','"+esc(c.usuario)+"')\">Nova senha</button>"+
+      "<button class='sec' onclick=\"alternarCliente('"+c.id+"',"+(!c.ativo)+")\">"+(c.ativo?"Bloquear":"Desbloquear")+
+      "</button><button class='sec' onclick=\"excluirCliente('"+c.id+"')\">Excluir</button></td></tr>"}).join("")||"<tr><td colspan=6>Nenhum cliente</td></tr>";
+    document.getElementById("sessoes").innerHTML=d.sessoes.map(function(s){
+      var cli=s.bp_pool_clientes||{};
+      return "<tr><td>"+esc(cli.nome||cli.usuario||"")+" ("+esc(cli.usuario||"")+")</td><td>"+esc(s.mac||"—")+
+      "</td><td>"+new Date(s.criada_em).toLocaleTimeString("pt-BR")+"</td><td>"+
+      new Date(s.heartbeat_em).toLocaleTimeString("pt-BR")+
+      "</td><td><button class='sec' onclick=\"encerrar('"+s.id+"')\">Liberar lista</button></td></tr>"}).join("")||"<tr><td colspan=5>Ninguém usando agora</td></tr>";
+  }).catch(function(e){ if(e.message==="login") mostrar(); else alert(e.message); });
+}
+function importar(){
+  var linhas=document.getElementById("urls").value.split(/\s+/).filter(Boolean);
+  var telas=Number(document.getElementById("telas").value)||1;
+  api({acao:"lista_importar",itens:linhas.map(function(u){return{url:u,telas:telas}})})
+  .then(function(d){document.getElementById("imp").innerHTML="<p class='ok'>"+d.criadas+" lista(s) cadastrada(s).</p>"+
+    (d.erros.length?"<p class='bad'>"+d.erros.map(esc).join("<br>")+"</p>":"");
+    document.getElementById("urls").value=""; carregar();})
+  .catch(function(e){alert(e.message)});
+}
+function criarCliente(){
+  var exp=document.getElementById("c-exp").value;
+  api({acao:"cliente_criar",nome:document.getElementById("c-nome").value,
+    usuario:document.getElementById("c-usuario").value,telefone:document.getElementById("c-tel").value,
+    telas_permitidas:Number(document.getElementById("c-telas").value)||1,
+    expira_em:exp?new Date(exp+"T23:59:59").toISOString():null})
+  .then(function(d){document.getElementById("novo").innerHTML=
+    "<p class='ok'>Manda para o cliente — Usuário: <b>"+esc(d.cliente.usuario)+"</b> · Senha: <b>"+esc(d.senha)+"</b></p>";
+    carregar();}).catch(function(e){alert(e.message)});
+}
+function alternar(id,ativa){api({acao:"lista_atualizar",id:id,ativa:ativa}).then(carregar)}
+function excluirLista(id){if(confirm("Excluir esta lista do pool?"))api({acao:"lista_excluir",id:id}).then(carregar)}
+function alternarCliente(id,ativo){api({acao:"cliente_atualizar",id:id,ativo:ativo}).then(carregar)}
+function excluirCliente(id){if(confirm("Excluir este cliente?"))api({acao:"cliente_excluir",id:id}).then(carregar)}
+function novaSenha(id,usuario){api({acao:"cliente_atualizar",id:id,gerar_senha:true})
+  .then(function(d){alert("Nova senha de "+usuario+": "+d.senha)})}
+function encerrar(id){api({acao:"sessao_encerrar",id:id}).then(carregar)}
+mostrar(); setInterval(function(){if(sessao())carregar()},30000);
+</script></body></html>
