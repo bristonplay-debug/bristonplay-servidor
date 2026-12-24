@@ -26,10 +26,16 @@ document.getElementById('dl').addEventListener('click', function () {
   var url = document.getElementById('url').value.trim();
   var st = document.getElementById('st');
   if (!/^https?:\/\//i.test(url)) { st.textContent = 'Cole o link completo da lista primeiro.'; return; }
-  var a = document.createElement('a');
-  a.href = url; a.download = 'lista.m3u'; a.rel = 'noopener';
-  document.body.appendChild(a); a.click(); a.remove();
-  st.textContent = 'Baixando… confira nos downloads do aparelho.';
+  st.textContent = 'Baixando a lista, aguarde…';
+  fetch(url).then(function(r){ if(!r.ok) throw new Error(r.status); return r.blob(); }).then(function(b){
+    var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='lista.m3u';
+    document.body.appendChild(a); a.click(); a.remove();
+    st.textContent='Pronto! Arquivo lista.m3u salvo nos downloads.';
+  }).catch(function(){
+    var a=document.createElement('a'); a.href=url; a.download='lista.m3u'; a.rel='noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    st.textContent='Baixando… confira nos downloads do aparelho.';
+  });
 });
 </script>
 </body>
