@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baixar lista M3U — BristonPlay</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:0;padding:24px}
+  .box{max-width:640px;margin:40px auto;background:#1c1c22;border:1px solid #333;border-radius:14px;padding:24px}
+  h1{font-size:20px;margin:0 0 8px} p{color:#aaa;font-size:14px;line-height:1.5}
+  input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #444;background:#111;color:#eee;margin:12px 0}
+  button{width:100%;padding:14px;border:0;border-radius:10px;background:#e50914;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+  .st{margin-top:12px;font-size:14px;color:#9c9}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Baixar lista M3U</h1>
+  <p>Cole o link completo da lista do fornecedor e clique em baixar. O arquivo <b>lista.m3u</b> vai ser salvo no seu aparelho. Depois envie esse arquivo no painel, em Listas do fornecedor.</p>
+  <input id="url" placeholder="Cole aqui o link da lista M3U">
+  <button id="dl">Baixar arquivo M3U</button>
+  <div class="st" id="st"></div>
+</div>
+<script>
+document.getElementById('dl').addEventListener('click', function () {
+  var url = document.getElementById('url').value.trim();
+  var st = document.getElementById('st');
+  if (!/^https?:\/\//i.test(url)) { st.textContent = 'Cole o link completo da lista primeiro.'; return; }
+  var a = document.createElement('a');
+  a.href = url; a.download = 'lista.m3u'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  st.textContent = 'Baixando… confira nos downloads do aparelho.';
+});
+</script>
+</body>
+</html>
