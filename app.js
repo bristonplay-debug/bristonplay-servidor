@@ -134,7 +134,7 @@
       { g: "Criar Teste", i: "test", kids: [["teste-rapido", "Teste rápido"], ["teste-novo", "Novo teste"], ["testes", "Listar testes"]] },
       { g: "Cliente IPTV", i: "user", kids: [["cliente-novo", "Novo cliente"], ["clientes", "Listar clientes"], ["vencidos", "Vencidos"]] }];
     if (admin) n = n.concat([["revendedores", "Revendedores", "users"], "Conteúdo", ["canais", "Canais", "tv"], ["filmes", "Filmes", "film"], ["series", "Séries", "film"], ["categorias", "Categorias", "tag"],
-      "Fornecedor", ["fornecedor", "Listas do fornecedor", "link"], "Sistema", ["ajustes", "Ajustes", "gear"]]);
+      "Fornecedor", ["fornecedor", "Listas do fornecedor", "link"], ["estoque", "Estoque de listas", "link"], "Sistema", ["ajustes", "Ajustes", "gear"]]);
     else n = n.concat(["Conta", ["conta", "Minha conta", "key"]]);
     return n;
   }
@@ -1071,15 +1071,20 @@
     });
   }
 
+  function viewEstoque() {
+    var pg = page("Estoque de listas");
+    pg.innerHTML = '<iframe src="pool.html" title="Estoque de listas" style="width:100%;height:calc(100vh - 170px);border:0;border-radius:12px;background:transparent"></iframe>';
+  }
+
   // ============================================================ rotas
   var ROUTES = {
     inicio: viewInicio, info: viewInfo, avisos: viewAvisos, novos: viewNovos,
     clientes: function () { viewClientes(); }, testes: function () { viewClientes({ filter: "trial", title: "Testes" }); }, vencidos: function () { viewClientes({ filter: "expired", title: "Clientes vencidos" }); },
     "cliente-novo": function () { viewClientes({ create: "new" }); }, "teste-novo": function () { viewClientes({ filter: "trial", title: "Testes", create: "trial" }); },
     "teste-rapido": function () { viewClientes({ filter: "trial", title: "Testes" }); quickTest(); }, revendedores: viewRevendedores, conta: viewConta, fornecedor: viewImportar, acessos: viewImportar, importar: viewImportar,
-    canais: function () { viewStreams("live"); }, filmes: function () { viewStreams("movie"); }, series: viewSeries, categorias: viewCategorias, ajustes: viewAjustes,
+    estoque: viewEstoque, canais: function () { viewStreams("live"); }, filmes: function () { viewStreams("movie"); }, series: viewSeries, categorias: viewCategorias, ajustes: viewAjustes,
   };
-  var ADMIN_ONLY = { revendedores: 1, fornecedor: 1, acessos: 1, importar: 1, canais: 1, filmes: 1, series: 1, categorias: 1, ajustes: 1 };
+  var ADMIN_ONLY = { revendedores: 1, fornecedor: 1, acessos: 1, importar: 1, canais: 1, filmes: 1, series: 1, categorias: 1, ajustes: 1, estoque: 1 };
 
   function render() {
     if (!S.session) return renderLogin();
