@@ -601,7 +601,7 @@
     pg.innerHTML = '<div class="box"><p class="muted small" style="margin-top:0"><b>Cole o link da lista M3U</b> que o fornecedor mandou (ex.: http://servidor:8080/get.php?username=…&password=… ou …/playlist/usuario/senha/m3u_plus). O painel lê a lista, você marca o que quer e salva. Itens já salvos são atualizados (não duplicam).</p>' +
       '<input class="url" placeholder="Cole aqui o link da lista do fornecedor" style="width:100%;box-sizing:border-box">' +
       '<div class="bar" style="margin-top:10px"><label class="small muted" style="display:flex;align-items:center;gap:6px">Telas (conexões) deste acesso <input class="conns" type="number" min="1" value="1" style="width:70px"></label>' +
-      '<button class="btn p gourl">Ler lista</button></div>' +
+      '<button class="btn p gourl">Ler lista</button><button class="btn dlm3u">Baixar arquivo M3U</button></div>' +
       '<p class="muted small">Se o fornecedor bloquear a leitura pelo servidor, baixe o arquivo M3U no seu aparelho e envie aqui:</p>' +
       '<input type="file" class="m3ufile" accept=".m3u,.m3u8,.txt" style="width:100%;box-sizing:border-box">' +
       '<div class="st muted small"></div></div>' +
@@ -662,6 +662,14 @@
         if (info && info.via === "api") toast("A lista veio pela API do fornecedor: canais e filmes (séries não vêm por este caminho).");
         gotList(text);
       }).catch(function (e) { btn.disabled = false; $(".st", pg).textContent = ""; toast(e.message, true); });
+    });
+    $(".dlm3u", pg).addEventListener("click", function () {
+      var url = $(".url", pg).value.trim();
+      if (!/^https?:\/\//i.test(url)) return toast("Cole o link completo da lista primeiro", true);
+      var a = document.createElement("a");
+      a.href = url; a.download = "lista.m3u"; a.rel = "noopener";
+      document.body.appendChild(a); a.click(); a.remove();
+      toast("Baixando a lista… depois envie o arquivo aqui embaixo");
     });
     $(".m3ufile", pg).addEventListener("change", function (e) {
       var f = e.target.files && e.target.files[0]; if (!f) return;
