@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cadastrar catálogo — BristonPlay</title>
+<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:0;padding:20px}.box{max-width:760px;margin:20px auto;background:#1c1c22;border:1px solid #333;border-radius:14px;padding:22px}h1{font-size:20px}p{color:#aaa;font-size:14px;line-height:1.5}input,textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #444;background:#111;color:#eee;margin:8px 0}textarea{height:140px}button{width:100%;padding:14px;border:0;border-radius:10px;background:#e50914;color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin:6px 0}button.alt{background:#333}.st{margin:12px 0;font-size:14px;color:#9c9;white-space:pre-wrap}label{display:block;padding:6px 0;font-size:14px}</style>
+<script src="config.js"></script></head><body>
+<div class="box"><h1>Cadastrar catálogo da lista</h1>
+<p>1) Cole o link da lista e clique em <b>Abrir conteúdo</b> — a leitura é feita no seu aparelho.<br>
+2) Confira os canais, filmes e séries encontrados.<br>
+3) Clique em <b>Salvar catálogo no painel</b>. Você precisa estar logado no painel neste mesmo navegador.</p>
+<input id="url" placeholder="Cole aqui o link da lista M3U">
+<button id="open">Abrir conteúdo</button>
+<p>Se não abrir pelo link, abra a lista numa aba, copie tudo e cole aqui:</p>
+<textarea id="txt" placeholder="Cole aqui o conteúdo da lista"></textarea>
+<button class="alt" id="paste">Ler conteúdo colado</button>
+<input type="file" id="file" accept=".m3u,.m3u8,.txt">
+<div class="st" id="st"></div><div id="cats"></div>
+<button id="save" style="display:none">Salvar catálogo no painel</button></div>
+<script>
+var C=window.SRV_CONFIG, items=[], source='';
+function st(m){document.getElementById('st').textContent=m}
+function parseM3U(text){var lines=text.split(/\r?\n/),out=[],cur=null;
+ for(var i=0;i<lines.length;i++){var ln=lines[i].trim();if(!ln)continue;
+  if(ln.indexOf('#EXTINF')===0){var comma=ln.lastIndexOf('",')>=0?ln.indexOf(',',ln.lastIndexOf('"')):ln.indexOf(',');
+   var attrs={},re=/([\w-]+)="([^"]*)"/g,m;while((m=re.exec(ln)))attrs[m[1].toLowerCase()]=m[2];
+   cur={name:(comma>=0?ln.slice(comma+1):'').trim()||attrs['tvg-name']||'',logo:attrs['tvg-logo']||'',epg:attrs['tvg-id']||'',group:attrs['group-title']||'Sem categoria'};continue}
+  if(ln[0]==='#'||!cur)continue;
+  var path=ln.split('?')[0],seg=path.split('/'),file=seg[seg.length-1],dot=file.lastIndexOf('.');
+  var id=dot>0?file.slice(0,dot):file,ext=dot>0?file.slice(dot+1).toLowerCase():'';
+  var kind=/\/series\//i.test(path)?'series':/\/movie\//i.test(path)?'movie':'live';
+  if(kind==='live'&&/^(mp4|mkv|avi)$/.test(ext))kind='movie';
+  cur.kind=kind;cur.psid=id;cur.ext=ext||(kind==='live'?'ts':'mp4');out.push(cur);cur=null}
+ return out}
+function show(text){items=parseM3U(text);
+ var m=text.match(/https?:\/\/[^\s\/]+/);source=m?m[0]:'';
+ if(!items.length){st('Não encontrei conteúdo. Confira se colou a lista inteira.');return}
+ var counts={live:0,movie:0,series:0},groups={};
+ items.forEach(function(it){counts[it.kind]++;groups[it.kind+'|'+it.group]=(groups[it.kind+'|'+it.group]||0)+1});
+ st('Encontrado: '+counts.live+' canais, '+counts.movie+' filmes, '+counts.series+' episódios de séries.\nCategorias: '+Object.keys(groups).length);
+ document.getElementById('cats').innerHTML=Object.keys(groups).sort().map(function(g){return '<label><input type="checkbox" checked data-g="'+g.replace(/"/g,'&quot;')+'"> '+g.split('|')[1]+' ('+groups[g]+')</label>'}).join('');
+ document.getElementById('save').style.display='block'}
+document.getElementById('open').onclick=function(){var url=document.getElementById('url').value.trim();
+ if(!/^https?:\/\//i.test(url)){st('Cole o link completo primeiro.');return}
+ st('Abrindo a lista no seu aparelho…');
+ fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(show)
+ .catch(function(){st('Não abriu pelo link neste aparelho. Abra o link numa aba do navegador, copie tudo e cole na caixa abaixo.')})};
+document.getElementById('paste').onclick=function(){show(document.getElementById('txt').value)};
+document.getElementById('file').onchange=function(e){var f=e.target.files[0];if(f)f.text().then(show)};
+function api(action,body){var s;try{s=JSON.parse(localStorage.getItem('srv.session')||'null')}catch(e){}
+ if(!s||!s.access)return Promise.reject(new Error('Você não está logado no painel neste navegador. Abra o painel, entre, e volte aqui.'));
+ return fetch(C.supabaseUrl+'/functions/v1/srv-api',{method:'POST',
+  headers:{apikey:C.anonKey,Authorization:'Bearer '+s.access,'Content-Type':'application/json'},
+  body:JSON.stringify(Object.assign({action:action},body||{}))})
+ .then(function(r){return r.json().then(function(j){if(!r.ok||j.error)throw new Error(j.error||('Erro '+r.status));return j})})}
+var EP=/^(.*?)[\s._-]*S(\d{1,3})[\s._-]*E(\d{1,4})\b/i,EP2=/^(.*?)[\s._-]*(\d{1,2})x(\d{1,3})\b/i;
+document.getElementById('save').onclick=function(){
+ var sel={};document.querySelectorAll('input[data-g]').forEach(function(c){if(c.checked)sel[c.getAttribute('data-g')]=1});
+ var cats=[],streams=[],seriesMap={},seriesList=[],eps=[],seen={},catSeen={};
+ items.forEach(function(it){if(!sel[it.kind+'|'+it.group])return;
+  if(!catSeen[it.kind+'|'+it.group]){catSeen[it.kind+'|'+it.group]=1;cats.push({kind:it.kind,name:it.group,ref:it.group,sort:cats.length,adult:false})}
+  var key=it.kind+'|'+it.psid;if(seen[key])return;seen[key]=1;
+  if(it.kind!=='series'){streams.push({kind:it.kind,cat:it.group,name:it.name,logo:it.logo,epg:it.epg,psid:it.psid,ext:it.ext});return}
+  var m=it.name.match(EP)||it.name.match(EP2);
+  var show2=m?m[1].replace(/[\s._-]+$/,'').trim():it.name,season=m?+m[2]:1,ep=m?+m[3]:1;
+  var ref=(it.group+'|'+show2).toLowerCase();
+  if(!seriesMap[ref]){seriesMap[ref]=1;seriesList.push({ref:ref,cat:it.group,name:show2||it.name,cover:it.logo})}
+  eps.push({series:ref,season:season,episode:ep,title:it.name,psid:it.psid,ext:it.ext,cover:it.logo})});
+ var batches=[{categories:cats}],i;
+ for(i=0;i<streams.length;i+=500)batches.push({streams:streams.slice(i,i+500)});
+ for(i=0;i<seriesList.length;i+=500)batches.push({series:seriesList.slice(i,i+500)});
+ for(i=0;i<eps.length;i+=500)batches.push({episodes:eps.slice(i,i+500)});
+ var n=0;(function next(){if(n>=batches.length){st('Pronto! Catálogo salvo: '+streams.length+' canais/filmes, '+seriesList.length+' séries, '+eps.length+' episódios.');return}
+  st('Salvando lote '+(n+1)+' de '+batches.length+'…');
+  api('import.batch',Object.assign({},batches[n],{account_id:null,source:source})).then(function(){n++;next()})
+  .catch(function(e){st('Parou no lote '+(n+1)+': '+e.message)})})()};
+</script></body></html>
