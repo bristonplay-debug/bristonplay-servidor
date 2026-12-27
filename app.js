@@ -283,18 +283,12 @@
   function accessHtml(l) {
     var a = l.access;
     var row = function (label, v) { return '<label>' + label + '</label><div class="copy"><input readonly value="' + esc(v) + '"><button class="btn s" data-copy="' + esc(v) + '">Copiar</button></div>'; };
-    if (S.me.role !== "admin")
-      return '<p><b>Bem-vindo ao BristonPlay!</b></p>' + row("Usuário", a.username) + row("Senha", a.password) + row("Código do aplicativo YWK", "2109") +
+    return '<p><b>Bem-vindo ao BristonPlay!</b></p>' + row("Usuário", a.username) + row("Senha", a.password) + row("Código do aplicativo YWK", "2109") +
         '<p class="muted small">Vencimento: <b>' + fmtDate(l.expires_at, true) + "</b> · Telas: <b>" + (l.max_connections || 1) + "</b></p>";
-    return row("Usuário", a.username) + row("Senha", a.password) + row("Servidor (Xtream)", a.server) + row("Link M3U", a.m3u) +
-      '<p class="muted small">Vence em: <b>' + fmtDate(l.expires_at, true) + "</b> · Telas: <b>" + (l.max_connections || 1) + "</b></p>";
   }
   function waText(l) {
     var a = l.access, name = (S.me.settings && S.me.settings.server_name) || C.brand;
-    if (S.me.role !== "admin")
-      return "*Bem-vindo ao BristonPlay!*\n\nUsuário: " + a.username + "\nSenha: " + a.password + "\nCódigo do aplicativo YWK: 2109\n\nVencimento: " + fmtDate(l.expires_at, true) + "\nTelas: " + (l.max_connections || 1);
-    return "*" + name + "*\n\nUsuário: " + a.username + "\nSenha: " + a.password + "\nServidor: " + a.server +
-      "\n\nLink M3U:\n" + a.m3u + "\n\nVencimento: " + fmtDate(l.expires_at, true) + "\nTelas: " + (l.max_connections || 1);
+    return "*Bem-vindo ao BristonPlay!*\n\nUsuário: " + a.username + "\nSenha: " + a.password + "\nCódigo do aplicativo YWK: 2109\n\nVencimento: " + fmtDate(l.expires_at, true) + "\nTelas: " + (l.max_connections || 1);
   }
   function showAccess(l, title) {
     var m = modal(title || "Dados do cliente", accessHtml(l), [
