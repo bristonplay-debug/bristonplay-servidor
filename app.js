@@ -148,7 +148,7 @@
       return '<a href="#' + n[0] + '" data-r="' + n[0] + '">' + ico(n[2]) + "<span>" + esc(n[1]) + "</span>" + (n[0] === "avisos" ? '<b class="nb" hidden></b>' : "") + "</a>";
     }).join("");
     $("#app").innerHTML =
-      '<div class="shell"><div class="veil"></div><aside class="side"><div class="brand"><img src="logo.png" alt=""><div><b>' + esc((S.me.settings && S.me.settings.server_name) || C.brand) +
+       '<div class="shell"><div class="veil"></div><aside class="side"><div class="brand"><img src="' + (admin ? "logo.png" : "ywk-logo.png") + '" alt=""><div><b>' + esc(admin ? ((S.me.settings && S.me.settings.server_name) || C.brand) : "YWK Player") +
       '</b><small>' + (admin ? "Administrador" : "Revendedor") + '</small></div></div><div class="hello">Bem-vindo, <b>' + esc(S.me.name || S.me.email) + '</b></div><nav class="nav">' + nav + '</nav>' +
       '<div class="who"><a href="#" class="out">Sair</a></div></aside>' +
       '<div class="col"><header class="topbar"><button class="tb-btn tg" aria-label="Menu">☰</button><button class="btn p tq">Teste Rápido</button><span class="sp"></span>' +
@@ -283,12 +283,12 @@
   function accessHtml(l) {
     var a = l.access;
     var row = function (label, v) { return '<label>' + label + '</label><div class="copy"><input readonly value="' + esc(v) + '"><button class="btn s" data-copy="' + esc(v) + '">Copiar</button></div>'; };
-    return '<p><b>Bem-vindo ao BristonPlay!</b></p>' + row("Usuário", a.username) + row("Senha", a.password) + row("Código do aplicativo YWK", "2109") +
+    return '<p><b>Bem-vindo ao YWK Player!</b></p>' + row("Usuário", a.username) + row("Senha", a.password) + row("Código do aplicativo YWK", "2109") +
         '<p class="muted small">Vencimento: <b>' + fmtDate(l.expires_at, true) + "</b> · Telas: <b>" + (l.max_connections || 1) + "</b></p>";
   }
   function waText(l) {
     var a = l.access, name = (S.me.settings && S.me.settings.server_name) || C.brand;
-    return "*Bem-vindo ao BristonPlay!*\n\nUsuário: " + a.username + "\nSenha: " + a.password + "\nCódigo do aplicativo YWK: 2109\n\nVencimento: " + fmtDate(l.expires_at, true) + "\nTelas: " + (l.max_connections || 1);
+    return "*Bem-vindo ao YWK Player!*\n\nUsuário: " + a.username + "\nSenha: " + a.password + "\nCódigo do aplicativo YWK: 2109\n\nVencimento: " + fmtDate(l.expires_at, true) + "\nTelas: " + (l.max_connections || 1);
   }
   function showAccess(l, title) {
     var m = modal(title || "Dados do cliente", accessHtml(l), [
