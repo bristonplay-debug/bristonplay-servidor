@@ -129,11 +129,11 @@
   function ico(n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (IC[n] || "") + "</svg>"; }
   // [rota, nome, ícone] · "Título de seção" · {g: grupo, kids: [[rota, nome]]}
   function navItems(admin) {
-    var n = ["Informações", ["inicio", "Dashboard", "dash"], ["info", "Informações", "info"], ["avisos", "Notificações", "bell"], ["novos", "Conteúdo Novo", "play"],
+    var n = ["Informações", ["inicio", "Dashboard", "dash"], ["avisos", "Notificações", "bell"], ["novos", "Conteúdo Novo", "play"],
       "Clientes IPTV",
       { g: "Criar Teste", i: "test", kids: [["teste-rapido", "Teste rápido"], ["teste-novo", "Novo teste"], ["testes", "Listar testes"]] },
       { g: "Cliente IPTV", i: "user", kids: [["cliente-novo", "Novo cliente"], ["clientes", "Listar clientes"], ["vencidos", "Vencidos"]] }];
-    if (admin) n = n.concat([["revendedores", "Revendedores", "users"], "Conteúdo", ["canais", "Canais", "tv"], ["filmes", "Filmes", "film"], ["series", "Séries", "film"], ["categorias", "Categorias", "tag"],
+    if (admin) n.splice(2,0,["info", "Informações", "info"]), n = n.concat([["revendedores", "Revendedores", "users"], "Conteúdo", ["canais", "Canais", "tv"], ["filmes", "Filmes", "film"], ["series", "Séries", "film"], ["categorias", "Categorias", "tag"],
       "Fornecedor", ["fornecedor", "Listas do fornecedor", "link"], ["estoque", "Estoque de listas", "link"], "Sistema", ["ajustes", "Ajustes", "gear"]]);
     else n = n.concat(["Conta", ["conta", "Minha conta", "key"]]);
     return n;
@@ -1102,7 +1102,7 @@
     "teste-rapido": function () { viewClientes({ filter: "trial", title: "Testes" }); quickTest(); }, revendedores: viewRevendedores, conta: viewConta, fornecedor: viewImportar, acessos: viewImportar, importar: viewImportar,
     estoque: viewEstoque, canais: function () { viewStreams("live"); }, filmes: function () { viewStreams("movie"); }, series: viewSeries, categorias: viewCategorias, ajustes: viewAjustes,
   };
-  var ADMIN_ONLY = { revendedores: 1, fornecedor: 1, acessos: 1, importar: 1, canais: 1, filmes: 1, series: 1, categorias: 1, ajustes: 1, estoque: 1 };
+  var ADMIN_ONLY = { info: 1, revendedores: 1, fornecedor: 1, acessos: 1, importar: 1, canais: 1, filmes: 1, series: 1, categorias: 1, ajustes: 1, estoque: 1 };
 
   function render() {
     if (!S.session) return renderLogin();
