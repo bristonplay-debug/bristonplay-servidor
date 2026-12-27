@@ -265,7 +265,7 @@
     var plans = (S.me.settings.credit_plans || []);
     pg.innerHTML =
       '<div class="box"><div class="bh">Dados do servidor</div><label>Nome</label><div class="copy"><input readonly value="' + esc(name) + '"></div>' +
-      (srv ? '<label>Servidor (Xtream Codes)</label><div class="copy"><input readonly value="' + esc(srv) + '"><button class="btn s" data-copy="' + esc(srv) + '">Copiar</button></div>' +
+      (srv && S.me.role === "admin" ? '<label>Servidor (Xtream Codes)</label><div class="copy"><input readonly value="' + esc(srv) + '"><button class="btn s" data-copy="' + esc(srv) + '">Copiar</button></div>' +
         '<label>Formato do link M3U</label><div class="copy"><input readonly value="' + esc(srv + "/get.php?username=USUARIO&password=SENHA&type=m3u_plus&output=ts") + '"></div>' : "") +
       '<p class="muted small">Os dados certos de cada cliente aparecem no botão <b>Dados</b> da lista de clientes.</p></div>' +
       '<div class="box"><div class="bh">Como o cliente usa</div><ol class="steps">' +
@@ -283,11 +283,16 @@
   function accessHtml(l) {
     var a = l.access;
     var row = function (label, v) { return '<label>' + label + '</label><div class="copy"><input readonly value="' + esc(v) + '"><button class="btn s" data-copy="' + esc(v) + '">Copiar</button></div>'; };
+    if (S.me.role !== "admin")
+      return '<p><b>Bem-vindo ao BristonPlay!</b></p>' + row("Usuário", a.username) + row("Senha", a.password) + row("Código do aplicativo YWK", "2109") +
+        '<p class="muted small">Vencimento: <b>' + fmtDate(l.expires_at, true) + "</b> · Telas: <b>" + (l.max_connections || 1) + "</b></p>";
     return row("Usuário", a.username) + row("Senha", a.password) + row("Servidor (Xtream)", a.server) + row("Link M3U", a.m3u) +
       '<p class="muted small">Vence em: <b>' + fmtDate(l.expires_at, true) + "</b> · Telas: <b>" + (l.max_connections || 1) + "</b></p>";
   }
   function waText(l) {
     var a = l.access, name = (S.me.settings && S.me.settings.server_name) || C.brand;
+    if (S.me.role !== "admin")
+      return "*Bem-vindo ao BristonPlay!*\n\nUsuário: " + a.username + "\nSenha: " + a.password + "\nCódigo do aplicativo YWK: 2109\n\nVencimento: " + fmtDate(l.expires_at, true) + "\nTelas: " + (l.max_connections || 1);
     return "*" + name + "*\n\nUsuário: " + a.username + "\nSenha: " + a.password + "\nServidor: " + a.server +
       "\n\nLink M3U:\n" + a.m3u + "\n\nVencimento: " + fmtDate(l.expires_at, true) + "\nTelas: " + (l.max_connections || 1);
   }
