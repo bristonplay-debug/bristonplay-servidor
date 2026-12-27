@@ -7,6 +7,10 @@
 <p>1) Cole o link da lista e clique em <b>Abrir conteúdo</b> — a leitura é feita no seu aparelho.<br>
 2) Confira os canais, filmes e séries encontrados.<br>
 3) Clique em <b>Salvar catálogo no painel</b>. Você precisa estar logado no painel neste mesmo navegador.</p>
+<p><b>Entre com o mesmo login do painel:</b></p>
+<input id="email" placeholder="E-mail do painel" autocomplete="username">
+<input id="pass" type="password" placeholder="Senha do painel" autocomplete="current-password">
+<button class="alt" id="login">Entrar</button>
 <input id="url" placeholder="Cole aqui o link da lista M3U">
 <button id="open">Abrir conteúdo</button>
 <p>Se não abrir pelo link, abra a lista numa aba, copie tudo e cole aqui:</p>
@@ -38,6 +42,14 @@ function show(text){items=parseM3U(text);
  st('Encontrado: '+counts.live+' canais, '+counts.movie+' filmes, '+counts.series+' episódios de séries.\nCategorias: '+Object.keys(groups).length);
  document.getElementById('cats').innerHTML=Object.keys(groups).sort().map(function(g){return '<label><input type="checkbox" checked data-g="'+g.replace(/"/g,'&quot;')+'"> '+g.split('|')[1]+' ('+groups[g]+')</label>'}).join('');
  document.getElementById('save').style.display='block'}
+document.getElementById('login').onclick=function(){
+ fetch(C.supabaseUrl+'/auth/v1/token?grant_type=password',{method:'POST',
+  headers:{apikey:C.anonKey,'Content-Type':'application/json'},
+  body:JSON.stringify({email:document.getElementById('email').value.trim(),password:document.getElementById('pass').value})})
+ .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error_description||j.msg||'Falha no login');return j})})
+ .then(function(j){localStorage.setItem('srv.session',JSON.stringify({access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000}));
+  st('Login feito! Agora clique em Salvar catálogo no painel.')})
+ .catch(function(e){st('Erro no login: '+e.message)})};
 document.getElementById('open').onclick=function(){var url=document.getElementById('url').value.trim();
  if(!/^https?:\/\//i.test(url)){st('Cole o link completo primeiro.');return}
  st('Abrindo a lista no seu aparelho…');
